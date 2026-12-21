@@ -1,23 +1,33 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Check } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import { Check, AlertCircle } from "lucide-react";
 
 import darkLogo from "../../assets/dark.svg";
 
 import Input from "../../components/ui/Input";
 import PasswordInput from "../../components/ui/PasswordInput";
 import Button from "../../components/ui/Button";
+import { register } from "../../services/authService";
 
 const RegisterPage = () => {
+  const navigate = useNavigate();
+
   const [fullName, setFullName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [confirmError, setConfirmError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [confirmError, setConfirmError] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    setError("");
     setConfirmError("");
 
     if (password !== confirmPassword) {
@@ -25,23 +35,43 @@ const RegisterPage = () => {
       return;
     }
 
-    // Registration API integration will come later.
-    console.log({
-      fullName,
-      email,
-      password,
-    });
+    try {
+      setLoading(true);
+
+      await register({
+        name: fullName.trim(),
+        username: username.trim(),
+        email: email.trim(),
+        password,
+        password_confirmation: confirmPassword,
+      });
+
+      navigate("/login", {
+        state: { registrationSuccess: true },
+      });
+    } catch (err) {
+      if (axios.isAxiosError<{ errors?: string[]; error?: string }>(err)) {
+        const errors = err.response?.data?.errors;
+
+        setError(
+          Array.isArray(errors)
+            ? errors.join(" ")
+            : err.response?.data?.error || "Registration failed. Please try again."
+        );
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
-      {/* Left: Registration form */}
       <main className="flex min-h-screen flex-col justify-between bg-white p-6 sm:p-10 lg:p-14">
-        {/* Header */}
         <header className="flex items-center justify-between">
           <Link to="/login" className="flex items-center gap-2.5">
             <img src={darkLogo} alt="Deskly logo" />
-
             <span className="font-heading text-xl font-bold text-primary">
               Deskly
             </span>
@@ -55,7 +85,6 @@ const RegisterPage = () => {
           </Link>
         </header>
 
-        {/* Registration content */}
         <div className="mx-auto my-8 w-full max-w-md">
           <div className="mb-7">
             <h1 className="mb-2 font-heading text-2xl font-bold text-text-primary">
@@ -68,8 +97,17 @@ const RegisterPage = () => {
             </p>
           </div>
 
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 flex items-start gap-2.5 rounded-md border border-danger bg-red-50 p-3.5 text-sm text-danger"
+            >
+              <AlertCircle size={18} className="mt-0.5 shrink-0" />
+              <div>{error}</div>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {/* Full name */}
             <Input
               label="Full name"
               id="fullName"
@@ -82,9 +120,20 @@ const RegisterPage = () => {
               required
             />
 
-            {/* Work email */}
             <Input
-              label="Work email"
+              label="Username"
+              id="username"
+              name="username"
+              type="text"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              placeholder="elena.vance"
+              autoComplete="username"
+              required
+            />
+
+            <Input
+              label="Email"
               id="email"
               name="email"
               type="email"
@@ -95,7 +144,6 @@ const RegisterPage = () => {
               required
             />
 
-            {/* Password */}
             <PasswordInput
               label="Password"
               name="password"
@@ -107,7 +155,6 @@ const RegisterPage = () => {
               minLength={8}
             />
 
-            {/* Confirm password */}
             <PasswordInput
               label="Confirm password"
               name="confirmPassword"
@@ -122,17 +169,17 @@ const RegisterPage = () => {
               error={confirmError}
             />
 
-            {/* Submit */}
             <Button
               type="submit"
               variant="primary"
+              loading={loading}
+              disabled={loading}
               className="mt-2 w-full rounded-sm py-2.5 text-sm font-semibold"
             >
               Create account
             </Button>
           </form>
 
-          {/* Sign in link */}
           <p className="mt-5 text-center text-xs text-text-secondary">
             Already have an account?{" "}
             <Link
@@ -144,16 +191,13 @@ const RegisterPage = () => {
           </p>
         </div>
 
-        {/* Footer */}
         <footer className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
           <span>© 2026 Deskly Inc.</span>
           <span>Every issue deserves a resolution.</span>
         </footer>
       </main>
 
-      {/* Right: Brand panel */}
       <aside className="hidden flex-col justify-between border-l border-secondary bg-primary p-10 text-white lg:flex lg:p-14">
-        {/* Badge */}
         <div>
           <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-2 text-xs font-semibold">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
@@ -161,7 +205,6 @@ const RegisterPage = () => {
           </span>
         </div>
 
-        {/* Introduction and benefits */}
         <div className="flex max-w-lg flex-col gap-6">
           <h2 className="font-heading text-4xl font-bold leading-tight">
             Transparent support from first message to resolution.
@@ -177,7 +220,6 @@ const RegisterPage = () => {
                 <p className="text-sm font-semibold">
                   Structured ticket intake
                 </p>
-
                 <p className="mt-1 text-xs leading-6 text-indigo-200">
                   Categorize and prioritize requests so the right specialist
                   responds immediately.
@@ -194,7 +236,6 @@ const RegisterPage = () => {
                 <p className="text-sm font-semibold">
                   Live conversation history
                 </p>
-
                 <p className="mt-1 text-xs leading-6 text-indigo-200">
                   Every reply, status change, and resolution note stays in one
                   clear thread.
@@ -204,7 +245,6 @@ const RegisterPage = () => {
           </ul>
         </div>
 
-        {/* Trust statement */}
         <div className="border-t border-secondary pt-6">
           <p className="text-xs text-indigo-200">
             Trusted by 1,400+ product and operations teams.

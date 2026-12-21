@@ -1,6 +1,4 @@
-
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { Mail, AlertCircle } from "lucide-react";
 
 import darkLogo from "../../assets/dark.svg";
@@ -9,18 +7,60 @@ import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import PasswordInput from "../../components/ui/PasswordInput";
 
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import axios from "axios";
+
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setError("");
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-    // Authentication API integration will come later.
-    console.log({ email, password, rememberMe });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const successMessage = location.state?.registrationSuccess
+    ? "Account created successfully. Please sign in."
+    : "";
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      const user = await login({
+        email: email.trim(),
+        password,
+        remember_me: rememberMe,
+      });
+
+      const dashboardRoutes = {
+        customer: "/customer/dashboard",
+        agent: "/agent/dashboard",
+        admin: "/admin/dashboard",
+      };
+
+      navigate(dashboardRoutes[user.role], { replace: true });
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        const responseData = error.response?.data;
+
+        setError(
+          responseData?.error ||
+            responseData?.errors?.join(", ") ||
+            "Unable to sign in. Please check your credentials.",
+        );
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -58,6 +98,15 @@ const LoginPage = () => {
             </p>
           </div>
 
+          {successMessage && (
+            <div
+              role="status"
+              className="mb-5 rounded-md border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-700"
+            >
+              {successMessage}
+            </div>
+          )}
+
           {/* Error message */}
           {error && (
             <div
@@ -78,7 +127,7 @@ const LoginPage = () => {
               />
 
               <Input
-                label="Work email"
+                label="Email"
                 id="email"
                 name="email"
                 type="email"
@@ -135,9 +184,10 @@ const LoginPage = () => {
             <Button
               type="submit"
               variant="primary"
+              disabled={isSubmitting}
               className="w-full rounded-sm py-2.5 text-sm font-semibold"
             >
-              Sign in to Deskly
+              {isSubmitting ? "Signing in..." : "Sign in to Deskly"}
             </Button>
           </form>
         </div>
@@ -206,23 +256,17 @@ const LoginPage = () => {
         <div className="grid grid-cols-3 gap-4 border-t border-secondary pt-6">
           <div>
             <p className="font-heading text-xl font-bold">14m</p>
-            <p className="mt-1 text-xs text-indigo-200">
-              Median first reply
-            </p>
+            <p className="mt-1 text-xs text-indigo-200">Median first reply</p>
           </div>
 
           <div>
             <p className="font-heading text-xl font-bold">98.4%</p>
-            <p className="mt-1 text-xs text-indigo-200">
-              SLA attainment
-            </p>
+            <p className="mt-1 text-xs text-indigo-200">SLA attainment</p>
           </div>
 
           <div>
             <p className="font-heading text-xl font-bold">4.9 / 5</p>
-            <p className="mt-1 text-xs text-indigo-200">
-              Customer rating
-            </p>
+            <p className="mt-1 text-xs text-indigo-200">Customer rating</p>
           </div>
         </div>
       </aside>
