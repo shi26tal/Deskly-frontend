@@ -1,4 +1,3 @@
-
 import api from "./api";
 
 export interface AuthUser {
@@ -30,7 +29,7 @@ export interface RegisterCredentials {
 }
 
 export const login = async (
-  credentials: LoginCredentials
+  credentials: LoginCredentials,
 ): Promise<AuthResponse> => {
   const response = await api.post<AuthResponse>("/login", credentials);
 
@@ -67,8 +66,14 @@ export const refresh = (): Promise<AuthResponse> => {
   return refreshPromise;
 };
 
-export const logout = async (): Promise<{ message: string }> => {
-  const response = await api.delete("/logout");
+export const logout = async (
+  accessToken: string,
+): Promise<{ message: string }> => {
+  const response = await api.delete("/logout", {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
 
   return response.data;
 };

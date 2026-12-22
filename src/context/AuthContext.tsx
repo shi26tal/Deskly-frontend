@@ -9,6 +9,7 @@ import {
 import {
   login as loginRequest,
   refresh as refreshRequest,
+  logout as logoutRequest,
   type AuthUser,
   type LoginCredentials,
 } from "../services/authService";
@@ -18,6 +19,7 @@ interface AuthContextType {
   accessToken: string | null;
   loading: boolean;
   login: (credentials: LoginCredentials) => Promise<AuthUser>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -60,6 +62,19 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return response.user;
   };
 
+  const logout = async (): Promise<void> => {
+    if (!accessToken) {
+      setUser(null);
+      setAccessToken(null);
+      return;
+    }
+
+    await logoutRequest(accessToken);
+
+    setUser(null);
+    setAccessToken(null);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -67,6 +82,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         accessToken,
         loading,
         login,
+        logout,
       }}
     >
       {children}
