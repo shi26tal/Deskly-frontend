@@ -1,0 +1,289 @@
+import { useAuth } from "../../context/AuthContext";
+import {
+  Ticket,
+  Clock,
+  LoaderCircle,
+  CheckCircle,
+  MessageCircle,
+} from "lucide-react";
+
+const CustomerDashboard = () => {
+  const { user } = useAuth();
+
+  const stats = [
+    {
+      label: "Total Tickets",
+      value: 12,
+      description: "All tickets submitted",
+      icon: Ticket,
+      iconStyle: "bg-blue-50 text-blue-600",
+    },
+    {
+      label: "Open Tickets",
+      value: 2,
+      description: "Awaiting response",
+      icon: Clock,
+      iconStyle: "bg-amber-50 text-amber-600",
+    },
+    {
+      label: "In Progress",
+      value: 2,
+      description: "Currently being handled",
+      icon: LoaderCircle,
+      iconStyle: "bg-purple-50 text-purple-600",
+    },
+    {
+      label: "Resolved",
+      value: 8,
+      description: "Successfully completed",
+      icon: CheckCircle,
+      iconStyle: "bg-green-50 text-green-600",
+    },
+  ];
+
+  const recentTickets = [
+    {
+      id: "DSK-1042",
+      subject: "SSO login loop on Safari 18",
+      category: "Authentication",
+      priority: "Urgent",
+      status: "In Progress",
+      assignedAgent: "Maya Lin",
+      updated: "14m ago",
+    },
+    {
+      id: "DSK-1039",
+      subject: "Invoice PDF missing VAT registration number",
+      category: "Billing & Invoices",
+      priority: "Medium",
+      status: "Open",
+      assignedAgent: "Maya Lin",
+      updated: "2h ago",
+    },
+    {
+      id: "DSK-1031",
+      subject: "Add two-factor recovery codes",
+      category: "Security",
+      priority: "Low",
+      status: "Resolved",
+      assignedAgent: null,
+      updated: "Yesterday",
+    },
+  ];
+
+  const recentActivity = [
+    {
+      id: 1,
+      title: "Agent replied to your ticket",
+      ticket: "#DSK-1042",
+      description:
+        "Maya Lin replied: We are investigating the Safari login issue.",
+      time: "14 minutes ago",
+      icon: MessageCircle,
+      color: "text-blue-600 bg-blue-50",
+    },
+    {
+      id: 2,
+      title: "New ticket created",
+      ticket: "#DSK-1039",
+      description: "Your billing issue has been submitted successfully.",
+      time: "2 hours ago",
+      icon: Ticket,
+      color: "text-amber-600 bg-amber-50",
+    },
+    {
+      id: 3,
+      title: "Ticket marked as resolved",
+      ticket: "#DSK-1031",
+      description: "Your security request has been resolved.",
+      time: "Yesterday",
+      icon: CheckCircle,
+      color: "text-green-600 bg-green-50",
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Welcome section */}
+      <section>
+        <h2 className="text-2xl font-bold text-primary">
+          Welcome back, {user?.name}!
+        </h2>
+
+        <p className="mt-1 text-sm text-text-secondary">
+          Track your support requests and stay updated on their progress.
+        </p>
+      </section>
+
+      {/* Ticket summary cards */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+
+          return (
+            <div
+              key={stat.label}
+              className="rounded-xl border border-border bg-white p-5"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-text-secondary">
+                  {stat.label}
+                </p>
+
+                <div className={`rounded-lg p-2.5 ${stat.iconStyle}`}>
+                  <Icon size={20} />
+                </div>
+              </div>
+
+              <h3 className="mt-4 text-3xl font-bold text-primary">
+                {stat.value}
+              </h3>
+
+              <p className="mt-1 text-xs text-text-secondary">
+                {stat.description}
+              </p>
+            </div>
+          );
+        })}
+      </section>
+
+      {/* Recent Tickets */}
+      <section className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+        <div className="xl:col-span-2 rounded-xl border border-border bg-white">
+          {/* Section Header */}
+          <div className="flex items-center justify-between border-b border-border px-5 py-4">
+            <h3 className="font-semibold text-primary">Recent Tickets</h3>
+
+            <button className="text-sm font-medium text-secondary hover:text-primary">
+              View all tickets
+            </button>
+          </div>
+
+          {/* Tickets Table */}
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-187.5 text-left">
+              <thead className="bg-background">
+                <tr className="border-b border-border">
+                  <th className="px-4 py-3 text-xs font-semibold text-text-secondary">
+                    Ticket ID
+                  </th>
+                  <th className="px-4 py-3 text-xs font-semibold text-text-secondary">
+                    Subject
+                  </th>
+                  <th className="px-4 py-3 text-xs font-semibold text-text-secondary">
+                    Category
+                  </th>
+                  <th className="px-4 py-3 text-xs font-semibold text-text-secondary">
+                    Priority
+                  </th>
+                  <th className="px-4 py-3 text-xs font-semibold text-text-secondary">
+                    Status
+                  </th>
+                  <th className="px-4 py-3 text-xs font-semibold text-text-secondary">
+                    Assigned Agent
+                  </th>
+                  <th className="px-4 py-3 text-xs font-semibold text-text-secondary">
+                    Last Updated
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-border">
+                {recentTickets.map((ticket) => (
+                  <tr
+                    key={ticket.id}
+                    className="transition-colors hover:bg-background"
+                  >
+                    <td className="px-4 py-4 text-sm font-semibold text-primary">
+                      #{ticket.id}
+                    </td>
+
+                    <td className="px-4 py-4 text-sm font-medium text-primary">
+                      {ticket.subject}
+                    </td>
+
+                    <td className="px-4 py-4 text-xs text-text-secondary">
+                      {ticket.category}
+                    </td>
+
+                    <td className="px-4 py-4">
+                      <span className="rounded-full bg-danger-container px-2.5 py-1 text-xs font-medium text-on-danger-container">
+                        {ticket.priority}
+                      </span>
+                    </td>
+
+                    <td className="px-4 py-4">
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                          ticket.status === "Resolved"
+                            ? "bg-success-container text-on-success-container"
+                            : ticket.status === "In Progress"
+                              ? "bg-warning-container text-on-warning-container"
+                              : "bg-secondary-container text-on-secondary-container"
+                        }`}
+                      >
+                        {ticket.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-4 text-sm text-text-secondary">
+                      {ticket.assignedAgent || "Unassigned"}
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-4 text-xs text-text-secondary">
+                      {ticket.updated}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Recent Ticket Activity */}
+        <div className="rounded-xl border border-border bg-white p-5">
+          <div className="mb-5 flex items-center justify-between">
+            <h3 className="font-semibold text-primary">Recent Activity</h3>
+
+            <span className="text-xs text-text-secondary">Latest updates</span>
+          </div>
+
+          <div className="space-y-6">
+            {recentActivity.map((activity) => {
+              const Icon = activity.icon;
+
+              return (
+                <div key={activity.id} className="flex gap-3">
+                  <div
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${activity.color}`}
+                  >
+                    <Icon size={17} />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-primary">
+                      {activity.title}
+                    </p>
+
+                    <p className="mt-1 text-xs font-medium text-secondary">
+                      {activity.ticket}
+                    </p>
+
+                    <p className="mt-1 text-xs leading-5 text-text-secondary">
+                      {activity.description}
+                    </p>
+
+                    <p className="mt-2 text-xs text-text-secondary">
+                      {activity.time}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default CustomerDashboard;

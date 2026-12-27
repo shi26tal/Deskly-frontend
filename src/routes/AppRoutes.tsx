@@ -7,6 +7,7 @@ import ForgotPage from "../pages/auth/ForgotPage";
 import DashboardRedirect from "../components/common/DashboardRedirect";
 import ProtectedRoute from "../components/common/ProtectedRoute";
 import DashboardLayout from "../components/layout/DashboardLayout";
+import CustomerDashboard from "../pages/customer/CustomerDashboard";
 
 const AppRoutes = () => {
   return (
@@ -25,7 +26,7 @@ const AppRoutes = () => {
           >
             <Route
               path="/customer/dashboard"
-              element={<DashboardRedirect />}
+              element={<CustomerDashboard />}
             />
           </Route>
 

@@ -1,5 +1,16 @@
-import { NavLink, useNavigate } from "react-router-dom";
+
 import { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Ticket,
+  PlusCircle,
+  Bell,
+  UserRound,
+  LogOut,
+} from "lucide-react";
+import Logo from "../../assets/light.svg"
+
 import { useAuth } from "../../context/AuthContext";
 
 const Sidebar = () => {
@@ -24,36 +35,69 @@ const Sidebar = () => {
     }
   };
 
-  const dashboardPath = `/${user?.role}/dashboard`;
+  const customerNavigation = [
+    {
+      label: "Overview",
+      path: "/customer/dashboard",
+      icon: LayoutDashboard,
+      end: true,
+    },
+    {
+      label: "My Tickets",
+      path: "/customer/tickets",
+      icon: Ticket,
+    },
+    {
+      label: "Create Ticket",
+      path: "/customer/create-ticket",
+      icon: PlusCircle,
+    },
+    {
+      label: "Notifications",
+      path: "/customer/notifications",
+      icon: Bell,
+    },
+    {
+      label: "My Profile",
+      path: "/customer/profile",
+      icon: UserRound,
+    },
+  ];
 
   return (
     <aside className="flex w-60 shrink-0 flex-col justify-between bg-primary text-white">
       <div className="p-5">
         {/* Brand */}
         <div className="mb-8 flex items-center gap-3 px-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-secondary">
-            <span className="text-lg font-bold text-accent">D</span>
-          </div>
+          <img src={Logo} alt="logo" />
 
           <span className="text-xl font-bold">Deskly</span>
         </div>
 
         {/* Navigation */}
         <nav className="space-y-1">
-          <NavLink
-            to={dashboardPath}
-            end
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium transition-colors ${
-                isActive
-                  ? "bg-secondary text-white"
-                  : "text-gray-300 hover:bg-secondary hover:text-white"
-              }`
-            }
-          >
-            <span>▦</span>
-            Overview
-          </NavLink>
+          {user?.role === "customer" &&
+            customerNavigation.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-secondary text-white"
+                        : "text-gray-300 hover:bg-secondary hover:text-white"
+                    }`
+                  }
+                >
+                  <Icon size={18} />
+                  {item.label}
+                </NavLink>
+              );
+            })}
         </nav>
       </div>
 
@@ -86,7 +130,7 @@ const Sidebar = () => {
           disabled={isLoggingOut}
           className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-gray-300 transition-colors hover:bg-secondary hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <span>↪</span>
+          <LogOut size={18} />
           {isLoggingOut ? "Signing out..." : "Sign out"}
         </button>
       </div>
