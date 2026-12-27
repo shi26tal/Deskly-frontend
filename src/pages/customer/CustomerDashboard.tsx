@@ -1,73 +1,73 @@
-import { useAuth } from "../../context/AuthContext";
 import {
-  Ticket,
   Clock,
   LoaderCircle,
   CheckCircle,
   MessageCircle,
+  TicketIcon,
 } from "lucide-react";
+import { useAuth } from "../../hooks/useAuth";
+import { useEffect, useState } from "react";
+import { getTickets } from "../../services/ticketService";
+import type { Ticket } from "../../services/ticketService";
+import { useNavigate } from "react-router-dom";
 
 const CustomerDashboard = () => {
-  const { user } = useAuth();
+  const { user, accessToken } = useAuth();
+  const navigate = useNavigate();
+
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchTickets = async () => {
+      if (!accessToken) return;
+
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getTickets(accessToken);
+        setTickets(data);
+      } catch (error) {
+        console.error("Failed to fetch tickets:", error);
+        setError("Unable to load your tickets. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTickets();
+  }, [accessToken]);
 
   const stats = [
     {
       label: "Total Tickets",
-      value: 12,
+      value: tickets.length,
       description: "All tickets submitted",
-      icon: Ticket,
+      icon: TicketIcon,
       iconStyle: "bg-blue-50 text-blue-600",
     },
     {
       label: "Open Tickets",
-      value: 2,
+      value: tickets.filter((ticket) => ticket.status === "open").length,
       description: "Awaiting response",
       icon: Clock,
       iconStyle: "bg-amber-50 text-amber-600",
     },
     {
       label: "In Progress",
-      value: 2,
+      value: tickets.filter((ticket) => ticket.status === "in_progress").length,
       description: "Currently being handled",
       icon: LoaderCircle,
       iconStyle: "bg-purple-50 text-purple-600",
     },
     {
       label: "Resolved",
-      value: 8,
+      value: tickets.filter((ticket) => ticket.status === "resolved").length,
       description: "Successfully completed",
       icon: CheckCircle,
       iconStyle: "bg-green-50 text-green-600",
-    },
-  ];
-
-  const recentTickets = [
-    {
-      id: "DSK-1042",
-      subject: "SSO login loop on Safari 18",
-      category: "Authentication",
-      priority: "Urgent",
-      status: "In Progress",
-      assignedAgent: "Maya Lin",
-      updated: "14m ago",
-    },
-    {
-      id: "DSK-1039",
-      subject: "Invoice PDF missing VAT registration number",
-      category: "Billing & Invoices",
-      priority: "Medium",
-      status: "Open",
-      assignedAgent: "Maya Lin",
-      updated: "2h ago",
-    },
-    {
-      id: "DSK-1031",
-      subject: "Add two-factor recovery codes",
-      category: "Security",
-      priority: "Low",
-      status: "Resolved",
-      assignedAgent: null,
-      updated: "Yesterday",
     },
   ];
 
@@ -88,7 +88,7 @@ const CustomerDashboard = () => {
       ticket: "#DSK-1039",
       description: "Your billing issue has been submitted successfully.",
       time: "2 hours ago",
-      icon: Ticket,
+      icon: TicketIcon,
       color: "text-amber-600 bg-amber-50",
     },
     {
@@ -114,6 +114,16 @@ const CustomerDashboard = () => {
           Track your support requests and stay updated on their progress.
         </p>
       </section>
+
+      {/* Loading state */}
+      {loading && (
+        <p className="text-sm text-text-secondary">Loading your tickets...</p>
+      )}
+
+      {/* Error state */}
+      {error && (
+        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>
+      )}
 
       {/* Ticket summary cards */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -174,9 +184,6 @@ const CustomerDashboard = () => {
                     Category
                   </th>
                   <th className="px-4 py-3 text-xs font-semibold text-text-secondary">
-                    Priority
-                  </th>
-                  <th className="px-4 py-3 text-xs font-semibold text-text-secondary">
                     Status
                   </th>
                   <th className="px-4 py-3 text-xs font-semibold text-text-secondary">
@@ -189,10 +196,22 @@ const CustomerDashboard = () => {
               </thead>
 
               <tbody className="divide-y divide-border">
-                {recentTickets.map((ticket) => (
+                {!loading && tickets.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-8 text-center text-sm text-text-secondary"
+                    >
+                      You haven't created any tickets yet.
+                    </td>
+                  </tr>
+                )}
+
+                {tickets.slice(0, 5).map((ticket) => (
                   <tr
                     key={ticket.id}
-                    className="transition-colors hover:bg-background"
+                    onClick={() => navigate(`/customer/tickets/${ticket.id}`)}
+                    className="cursor-pointer transition-colors hover:bg-background"
                   >
                     <td className="px-4 py-4 text-sm font-semibold text-primary">
                       #{ticket.id}
@@ -203,34 +222,31 @@ const CustomerDashboard = () => {
                     </td>
 
                     <td className="px-4 py-4 text-xs text-text-secondary">
-                      {ticket.category}
-                    </td>
-
-                    <td className="px-4 py-4">
-                      <span className="rounded-full bg-danger-container px-2.5 py-1 text-xs font-medium text-on-danger-container">
-                        {ticket.priority}
-                      </span>
+                      {ticket.category?.name ?? "Uncategorized"}
                     </td>
 
                     <td className="px-4 py-4">
                       <span
                         className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                          ticket.status === "Resolved"
+                          ticket.status === "resolved" ||
+                          ticket.status === "closed"
                             ? "bg-success-container text-on-success-container"
-                            : ticket.status === "In Progress"
+                            : ticket.status === "in_progress"
                               ? "bg-warning-container text-on-warning-container"
                               : "bg-secondary-container text-on-secondary-container"
                         }`}
                       >
-                        {ticket.status}
+                        {ticket.status
+                          .replace("_", " ")
+                          .replace(/\b\w/g, (char) => char.toUpperCase())}
                       </span>
                     </td>
                     <td className="px-4 py-4 text-sm text-text-secondary">
-                      {ticket.assignedAgent || "Unassigned"}
+                      {ticket.assigned_to?.name || "Unassigned"}
                     </td>
 
                     <td className="whitespace-nowrap px-4 py-4 text-xs text-text-secondary">
-                      {ticket.updated}
+                      {new Date(ticket.updated_at).toLocaleDateString()}
                     </td>
                   </tr>
                 ))}

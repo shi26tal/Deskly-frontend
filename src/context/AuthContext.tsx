@@ -1,11 +1,9 @@
 import {
-  createContext,
-  useContext,
   useEffect,
   useState,
   type ReactNode,
 } from "react";
-
+import { AuthContext } from "./AuthContext";
 import {
   login as loginRequest,
   refresh as refreshRequest,
@@ -13,16 +11,6 @@ import {
   type AuthUser,
   type LoginCredentials,
 } from "../services/authService";
-
-interface AuthContextType {
-  user: AuthUser | null;
-  accessToken: string | null;
-  loading: boolean;
-  login: (credentials: LoginCredentials) => Promise<AuthUser>;
-  logout: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -90,13 +78,5 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   );
 };
 
-// Custom hook to access authentication context.
-export const useAuth = () => {
-  const context = useContext(AuthContext);
 
-  if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider");
-  }
 
-  return context;
-};

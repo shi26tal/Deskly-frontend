@@ -10,8 +10,9 @@ import {
   LogOut,
 } from "lucide-react";
 import Logo from "../../assets/light.svg"
+import { useAuth } from "../../hooks/useAuth";
 
-import { useAuth } from "../../context/AuthContext";
+
 
 const Sidebar = () => {
   const { user, logout } = useAuth();

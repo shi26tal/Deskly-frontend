@@ -1,4 +1,5 @@
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../hooks/useAuth";
+
 
 const DashboardRedirect = () => {
   const { user } = useAuth();

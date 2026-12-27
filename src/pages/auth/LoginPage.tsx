@@ -8,8 +8,9 @@ import Button from "../../components/ui/Button";
 import PasswordInput from "../../components/ui/PasswordInput";
 
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+
 import axios from "axios";
+import { useAuth } from "../../hooks/useAuth";
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");

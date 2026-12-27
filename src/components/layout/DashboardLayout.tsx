@@ -1,14 +1,24 @@
-import { Outlet, useLocation } from "react-router-dom";
+
+import { ArrowLeft } from "lucide-react";
+import { Link, Outlet, useLocation, useMatch } from "react-router-dom";
+
 import Sidebar from "../dashboard/Sidebar";
 import Topbar from "../dashboard/Topbar";
 
 const DashboardLayout = () => {
   const location = useLocation();
 
+  const ticketDetailsMatch = useMatch(
+    "/customer/tickets/:ticketId"
+  );
+
+  const ticketId = ticketDetailsMatch?.params.ticketId;
+
   const pageTitles: Record<string, string> = {
-    "/customer/dashboard": "Customer dashboard",
-    "/agent/dashboard": "Agent dashboard",
-    "/admin/dashboard": "Admin dashboard",
+    "/customer/dashboard": "Overview",
+    "/customer/tickets": "My Tickets",
+    "/agent/dashboard": "Agent Dashboard",
+    "/admin/dashboard": "Admin Dashboard",
   };
 
   const title = pageTitles[location.pathname] || "Dashboard";
@@ -18,10 +28,30 @@ const DashboardLayout = () => {
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar title={title} />
+        {ticketDetailsMatch ? (
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-white px-6">
+            <Link
+              to="/customer/tickets"
+              className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary transition hover:text-primary"
+            >
+              <ArrowLeft size={17} />
+              Back to My Tickets
+            </Link>
+
+            <span className="text-sm font-semibold text-primary">
+              #{ticketId}
+            </span>
+          </header>
+        ) : (
+          <Topbar title={title} />
+        )}
 
         <main className="flex-1 p-6">
-          <div className="mx-auto w-full max-w-7xl">
+          <div
+            className={`mx-auto w-full ${
+              ticketDetailsMatch ? "max-w-6xl" : "max-w-7xl"
+            }`}
+          >
             <Outlet />
           </div>
         </main>

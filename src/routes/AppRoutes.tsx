@@ -8,6 +8,8 @@ import DashboardRedirect from "../components/common/DashboardRedirect";
 import ProtectedRoute from "../components/common/ProtectedRoute";
 import DashboardLayout from "../components/layout/DashboardLayout";
 import CustomerDashboard from "../pages/customer/CustomerDashboard";
+import MyTicketsPage from "../pages/customer/MyTicketsPage";
+import TicketDetailsPage from "../pages/customer/TicketDetailsPage";
 
 const AppRoutes = () => {
   return (
@@ -21,27 +23,21 @@ const AppRoutes = () => {
       {/* Protected dashboard routes */}
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
-          <Route
-            element={<ProtectedRoute allowedRoles={["customer"]} />}
-          >
+          <Route element={<ProtectedRoute allowedRoles={["customer"]} />}>
+            <Route path="/customer/dashboard" element={<CustomerDashboard />} />
+            <Route path="/customer/tickets" element={<MyTicketsPage />} />
             <Route
-              path="/customer/dashboard"
-              element={<CustomerDashboard />}
+              path="/customer/tickets/:ticketId"
+              element={<TicketDetailsPage />}
             />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["agent"]} />}>
-            <Route
-              path="/agent/dashboard"
-              element={<DashboardRedirect />}
-            />
+            <Route path="/agent/dashboard" element={<DashboardRedirect />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-            <Route
-              path="/admin/dashboard"
-              element={<DashboardRedirect />}
-            />
+            <Route path="/admin/dashboard" element={<DashboardRedirect />} />
           </Route>
         </Route>
       </Route>

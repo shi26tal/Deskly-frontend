@@ -1,4 +1,8 @@
-import { useAuth } from "../../context/AuthContext";
+
+import { ChevronRight, Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+import Button from "../ui/Button";
 
 interface TopbarProps {
   title: string;
@@ -6,22 +10,42 @@ interface TopbarProps {
 
 const Topbar = ({ title }: TopbarProps) => {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-white px-6">
-      <h1 className="text-lg font-semibold text-primary">
-        {title}
-      </h1>
+      {/* Breadcrumb */}
+      <div className="flex items-center gap-3">
+        {user?.role === "customer" && (
+          <>
+            <span className="text-sm font-semibold text-primary">
+              Customer Portal
+            </span>
 
-      <div className="text-right">
-        <p className="text-sm font-semibold text-primary">
-          {user?.name}
-        </p>
+            <ChevronRight
+              size={16}
+              className="text-text-secondary"
+            />
+          </>
+        )}
 
-        <p className="text-xs capitalize text-text-secondary">
-          {user?.role}
-        </p>
+        <h1 className="text-sm font-medium text-text-secondary">
+          {title}
+        </h1>
       </div>
+
+      {/* Create Ticket Button */}
+      {user?.role === "customer" && (
+        <Button
+          variant="primary"
+          size="md"
+          leftIcon={<Plus size={17} />}
+          className="rounded-lg font-semibold"
+          onClick={() => navigate("/customer/create-ticket")}
+        >
+          Create new ticket
+        </Button>
+      )}
     </header>
   );
 };
