@@ -47,10 +47,11 @@ const Sidebar = () => {
       label: "My Tickets",
       path: "/customer/tickets",
       icon: Ticket,
+      end: true
     },
     {
       label: "Create Ticket",
-      path: "/customer/create-ticket",
+      path: "/customer/tickets/create",
       icon: PlusCircle,
     },
     {

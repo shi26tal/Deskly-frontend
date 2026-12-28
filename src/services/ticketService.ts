@@ -37,3 +37,26 @@ export const getTickets = async (
 
   return response.data;
 };
+
+export interface CreateTicketData {
+  subject: string;
+  description: string;
+  category_id: number;
+}
+
+export const createTicket = async (
+  ticket: CreateTicketData,
+  accessToken: string,
+) => {
+  const response = await api.post(
+    "/tickets",
+    { ticket },
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
+  );
+
+  return response.data;
+};

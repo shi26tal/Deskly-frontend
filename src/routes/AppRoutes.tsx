@@ -10,6 +10,7 @@ import DashboardLayout from "../components/layout/DashboardLayout";
 import CustomerDashboard from "../pages/customer/CustomerDashboard";
 import MyTicketsPage from "../pages/customer/MyTicketsPage";
 import TicketDetailsPage from "../pages/customer/TicketDetailsPage";
+import CreateTicketPage from "../pages/customer/CreateTicketPage";
 
 const AppRoutes = () => {
   return (
@@ -29,6 +30,10 @@ const AppRoutes = () => {
             <Route
               path="/customer/tickets/:ticketId"
               element={<TicketDetailsPage />}
+            />
+            <Route
+              path="/customer/tickets/create"
+              element={<CreateTicketPage />}
             />
           </Route>
 

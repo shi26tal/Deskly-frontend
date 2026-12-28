@@ -3,10 +3,11 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Clock, Send } from "lucide-react";
 
 import Button from "../../components/ui/Button";
-import { mockMessages } from "../../data/mockMessages";
 import { useAuth } from "../../hooks/useAuth";
 import { getTickets } from "../../services/ticketService";
 import type { Ticket } from "../../services/ticketService";
+import { getMessages, createMessage } from "../../services/messageService";
+import type { TicketMessage } from "../../services/messageService";
 
 const TicketDetailsPage = () => {
   const { ticketId } = useParams();
@@ -14,7 +15,9 @@ const TicketDetailsPage = () => {
   const navigate = useNavigate();
 
   const [newMessage, setNewMessage] = useState("");
-  const [localMessages, setLocalMessages] = useState(mockMessages);
+  const [messages, setMessages] = useState<TicketMessage[]>([]);
+  const [messagesLoading, setMessagesLoading] = useState(true);
+  const [messagesError, setMessagesError] = useState("");
 
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [loading, setLoading] = useState(true);
@@ -46,9 +49,27 @@ const TicketDetailsPage = () => {
     fetchTicket();
   }, [accessToken, ticketId]);
 
-  const messages = localMessages.filter(
-    (message) => message.ticketId === ticketId,
-  );
+  useEffect(() => {
+    const fetchMessages = async () => {
+      if (!accessToken || !ticketId) return;
+
+      try {
+        setMessagesLoading(true);
+        setMessagesError("");
+
+        const data = await getMessages(Number(ticketId), accessToken);
+
+        setMessages(data);
+      } catch (error) {
+        console.error("Failed to fetch messages:", error);
+        setMessagesError("Unable to load conversation.");
+      } finally {
+        setMessagesLoading(false);
+      }
+    };
+
+    fetchMessages();
+  }, [accessToken, ticketId]);
 
   if (loading) {
     return (
@@ -80,29 +101,42 @@ const TicketDetailsPage = () => {
     );
   }
 
-  const handleSendMessage = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSendMessage = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const trimmedMessage = newMessage.trim();
 
-    if (!trimmedMessage) return;
+    if (!trimmedMessage || !accessToken || !ticket) return;
 
-    const nextId =
-      Math.max(0, ...localMessages.map((message) => message.id)) + 1;
+    try {
+      const createdMessage = await createMessage(
+        ticket.id,
+        trimmedMessage,
+        accessToken,
+      );
 
-    const message = {
-      id: nextId,
-      ticketId: String(ticket.id),
-      sender: user?.name ?? "Customer",
-      role: "customer" as const,
-      message: trimmedMessage,
-      createdAt: "Just now",
-    };
+      // Add the logged-in user's details because the create API
+      // currently returns the message without its associated user.
+      const messageWithUser: TicketMessage = {
+        ...createdMessage,
+        user: {
+          id: user?.id ?? createdMessage.user_id,
+          name: user?.name ?? "You",
+          username: user?.username ?? "",
+          role: user?.role ?? "customer",
+        },
+      };
 
-    setLocalMessages((previousMessages) => [...previousMessages, message]);
+      setMessages((previousMessages) => [...previousMessages, messageWithUser]);
 
-    setNewMessage("");
+      setNewMessage("");
+    } catch (error) {
+      console.error("Failed to send message:", error);
+      setMessagesError("Unable to send your message. Please try again.");
+    }
   };
+
+  const isTicketClosed = ticket.status === "closed";
 
   const getStatusStyle = (status: string) => {
     switch (status) {
@@ -162,12 +196,22 @@ const TicketDetailsPage = () => {
         >
           <h2 className="text-lg font-semibold text-primary">Conversation</h2>
 
-          {messages.length > 0 ? (
+          {messagesLoading ? (
+            <div className="rounded-xl border border-border bg-white p-6 text-center">
+              <p className="text-sm text-text-secondary">
+                Loading conversation...
+              </p>
+            </div>
+          ) : messagesError ? (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center">
+              <p className="text-sm text-red-600">{messagesError}</p>
+            </div>
+          ) : messages.length > 0 ? (
             messages.map((message) => {
-              const senderName =
-                message.role === "customer"
-                  ? (user?.name ?? message.sender)
-                  : message.sender;
+              const senderName = message.user?.name ?? "Support Team";
+              const senderRole = message.user?.role?.toLowerCase();
+
+              const isAgent = senderRole === "agent" || senderRole === "admin";
 
               const initials = senderName
                 .split(" ")
@@ -179,7 +223,7 @@ const TicketDetailsPage = () => {
                 <article
                   key={message.id}
                   className={`flex flex-col gap-3 rounded-xl border p-5 ${
-                    message.role === "agent"
+                    isAgent
                       ? "border-secondary-container bg-primary-container"
                       : "border-border bg-white"
                   }`}
@@ -188,7 +232,7 @@ const TicketDetailsPage = () => {
                     <div className="flex items-center gap-2.5">
                       <div
                         className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${
-                          message.role === "agent"
+                          isAgent
                             ? "bg-primary text-accent"
                             : "bg-gray-100 text-primary"
                         }`}
@@ -201,7 +245,7 @@ const TicketDetailsPage = () => {
                           {senderName}
                         </p>
 
-                        {message.role === "agent" && (
+                        {isAgent && (
                           <span className="text-xs text-text-secondary">
                             Support Team
                           </span>
@@ -210,12 +254,12 @@ const TicketDetailsPage = () => {
                     </div>
 
                     <time className="text-xs text-text-secondary">
-                      {message.createdAt}
+                      {new Date(message.created_at).toLocaleString()}
                     </time>
                   </header>
 
                   <p className="text-sm leading-7 text-primary">
-                    {message.message}
+                    {message.body}
                   </p>
                 </article>
               );
@@ -230,42 +274,52 @@ const TicketDetailsPage = () => {
         </section>
 
         {/* Reply composer */}
-        <form
-          onSubmit={handleSendMessage}
-          className="rounded-xl border border-border bg-white p-5"
-        >
-          <label
-            htmlFor="reply-message"
-            className="text-sm font-semibold text-primary"
-          >
-            Reply to {ticket.assigned_to?.name ?? "Support Team"}
-          </label>
+        <section className="rounded-xl border border-border bg-white p-5">
+          {isTicketClosed ? (
+            <div className="rounded-lg bg-gray-50 p-4">
+              <p className="text-sm font-semibold text-text-primary">
+                This ticket is closed.
+              </p>
+              <p className="mt-1 text-sm text-text-secondary">
+                You can no longer send messages in this conversation.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSendMessage}>
+              <label
+                htmlFor="reply-message"
+                className="text-sm font-semibold text-primary"
+              >
+                Reply to {ticket.assigned_to?.name ?? "Support Team"}
+              </label>
 
-          <textarea
-            id="reply-message"
-            rows={4}
-            value={newMessage}
-            onChange={(e) => setNewMessage(e.target.value)}
-            placeholder="Write a message to the support team..."
-            className="mt-3 w-full resize-y rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-          />
+              <textarea
+                id="reply-message"
+                rows={4}
+                value={newMessage}
+                onChange={(e) => setNewMessage(e.target.value)}
+                placeholder="Write a message to the support team..."
+                className="mt-3 w-full resize-y rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              />
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-text-secondary">
-              Replies notify your assigned agent immediately.
-            </p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-text-secondary">
+                  Replies notify your assigned agent immediately.
+                </p>
 
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              leftIcon={<Send size={16} />}
-              disabled={!newMessage.trim()}
-            >
-              Send Message
-            </Button>
-          </div>
-        </form>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="md"
+                  leftIcon={<Send size={16} />}
+                  disabled={!newMessage.trim()}
+                >
+                  Send Message
+                </Button>
+              </div>
+            </form>
+          )}
+        </section>
       </div>
 
       {/* Right sidebar */}

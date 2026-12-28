@@ -1,4 +1,3 @@
-
 import { ArrowLeft } from "lucide-react";
 import { Link, Outlet, useLocation, useMatch } from "react-router-dom";
 
@@ -8,15 +7,16 @@ import Topbar from "../dashboard/Topbar";
 const DashboardLayout = () => {
   const location = useLocation();
 
-  const ticketDetailsMatch = useMatch(
-    "/customer/tickets/:ticketId"
-  );
+  const ticketDetailsMatch = useMatch("/customer/tickets/:ticketId");
 
   const ticketId = ticketDetailsMatch?.params.ticketId;
+
+  const isTicketDetails = ticketDetailsMatch !== null && ticketId !== "create";
 
   const pageTitles: Record<string, string> = {
     "/customer/dashboard": "Overview",
     "/customer/tickets": "My Tickets",
+    "/customer/tickets/create": "Create Ticket",
     "/agent/dashboard": "Agent Dashboard",
     "/admin/dashboard": "Admin Dashboard",
   };
@@ -28,7 +28,7 @@ const DashboardLayout = () => {
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {ticketDetailsMatch ? (
+        {isTicketDetails ? (
           <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-white px-6">
             <Link
               to="/customer/tickets"
@@ -49,7 +49,7 @@ const DashboardLayout = () => {
         <main className="flex-1 p-6">
           <div
             className={`mx-auto w-full ${
-              ticketDetailsMatch ? "max-w-6xl" : "max-w-7xl"
+              isTicketDetails ? "max-w-6xl" : "max-w-7xl"
             }`}
           >
             <Outlet />

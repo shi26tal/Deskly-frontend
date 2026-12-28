@@ -1,22 +1,56 @@
-import { useState } from "react";
-import { Search, Ticket, RotateCcw } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Search, Ticket as TicketIcon, RotateCcw } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
-import { useNavigate } from "react-router-dom";
-import { mockTickets } from "../../data/mockTickets";
+import { useAuth } from "../../hooks/useAuth";
+import { getTickets } from "../../services/ticketService";
+import type { Ticket } from "../../services/ticketService";
 
 const MyTicketsPage = () => {
+  const navigate = useNavigate();
+  const { accessToken } = useAuth();
+
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
-  const filteredTickets = mockTickets.filter((ticket) => {
+  useEffect(() => {
+    const fetchTickets = async () => {
+      if (!accessToken) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getTickets(accessToken);
+        setTickets(data);
+      } catch (error) {
+        console.error("Failed to fetch tickets:", error);
+        setError("Unable to load your tickets. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTickets();
+  }, [accessToken]);
+
+  const filteredTickets = tickets.filter((ticket) => {
     const query = search.toLowerCase().trim();
 
     const matchesSearch =
-      ticket.id.toLowerCase().includes(query) ||
+      `dsk-${ticket.id}`.includes(query) ||
+      String(ticket.id).includes(query) ||
       ticket.subject.toLowerCase().includes(query) ||
-      ticket.category.toLowerCase().includes(query);
+      ticket.category?.name.toLowerCase().includes(query);
 
     const matchesStatus =
       statusFilter === "All" || ticket.status === statusFilter;
@@ -31,28 +65,32 @@ const MyTicketsPage = () => {
 
   const getStatusStyle = (status: string) => {
     switch (status) {
-      case "Open":
+      case "open":
         return "bg-amber-50 text-amber-700";
-      case "In Progress":
+      case "in_progress":
         return "bg-blue-50 text-blue-700";
-      case "Resolved":
+      case "pending":
+        return "bg-orange-50 text-orange-700";
+      case "resolved":
+      case "closed":
         return "bg-green-50 text-green-700";
       default:
         return "bg-gray-100 text-gray-700";
     }
   };
 
-  const totalTickets = mockTickets.length;
+  const formatStatus = (status: string) =>
+    status.replace("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
 
-  const activeTickets = mockTickets.filter(
-    (ticket) => ticket.status !== "Resolved",
+  const totalTickets = tickets.length;
+
+  const activeTickets = tickets.filter(
+    (ticket) => !["resolved", "closed"].includes(ticket.status),
   ).length;
 
-  const resolvedTickets = mockTickets.filter(
-    (ticket) => ticket.status === "Resolved",
+  const resolvedTickets = tickets.filter((ticket) =>
+    ["resolved", "closed"].includes(ticket.status),
   ).length;
-
-  const navigate = useNavigate();
 
   return (
     <div className="space-y-6">
@@ -107,9 +145,11 @@ const MyTicketsPage = () => {
                 className="rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-primary outline-none transition focus:border-secondary"
               >
                 <option value="All">All statuses</option>
-                <option value="Open">Open</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Resolved">Resolved</option>
+                <option value="open">Open</option>
+                <option value="in_progress">In Progress</option>
+                <option value="pending">Pending</option>
+                <option value="resolved">Resolved</option>
+                <option value="closed">Closed</option>
               </select>
 
               {(search || statusFilter !== "All") && (
@@ -157,7 +197,25 @@ const MyTicketsPage = () => {
             </thead>
 
             <tbody className="divide-y divide-border">
-              {filteredTickets.length > 0 ? (
+              {loading ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-5 py-12 text-center text-sm text-text-secondary"
+                  >
+                    Loading your tickets...
+                  </td>
+                </tr>
+              ) : error ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-5 py-12 text-center text-sm text-red-600"
+                  >
+                    {error}
+                  </td>
+                </tr>
+              ) : filteredTickets.length > 0 ? (
                 filteredTickets.map((ticket) => (
                   <tr
                     key={ticket.id}
@@ -165,7 +223,7 @@ const MyTicketsPage = () => {
                     className="cursor-pointer transition-colors hover:bg-background"
                   >
                     <td className="px-5 py-4 text-sm font-semibold text-secondary">
-                      {ticket.id}
+                      #{ticket.id}
                     </td>
 
                     <td className="max-w-xs px-5 py-4 text-sm font-medium text-primary">
@@ -173,30 +231,30 @@ const MyTicketsPage = () => {
                     </td>
 
                     <td className="px-5 py-4 text-sm text-text-secondary">
-                      {ticket.category}
+                      {ticket.category?.name ?? "Uncategorized"}
                     </td>
 
                     <td className="px-5 py-4">
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-semibold ${getStatusStyle(ticket.status)}`}
                       >
-                        {ticket.status}
+                        {formatStatus(ticket.status)}
                       </span>
                     </td>
 
                     <td className="px-5 py-4 text-sm text-text-secondary">
-                      {ticket.assignedAgent}
+                      {ticket.assigned_to?.name ?? "Unassigned"}
                     </td>
 
                     <td className="px-5 py-4 text-sm text-text-secondary">
-                      {ticket.updated}
+                      {new Date(ticket.updated_at).toLocaleDateString()}
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
                   <td colSpan={6} className="px-5 py-12 text-center">
-                    <Ticket
+                    <TicketIcon
                       size={32}
                       className="mx-auto mb-3 text-text-secondary"
                     />
@@ -206,7 +264,8 @@ const MyTicketsPage = () => {
                     </p>
 
                     <p className="mt-1 text-xs text-text-secondary">
-                     Try clearing your search query or adjusting the status filter.
+                      Try clearing your search query or adjusting the status
+                      filter.
                     </p>
 
                     <Button
