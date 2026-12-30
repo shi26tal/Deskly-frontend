@@ -10,6 +10,8 @@ import { useEffect, useState } from "react";
 import { getTickets } from "../../services/ticketService";
 import type { Ticket } from "../../services/ticketService";
 import { useNavigate } from "react-router-dom";
+import { getActivities, type Activity } from "../../services/activityService";
+import Button from "../../components/ui/Button";
 
 const CustomerDashboard = () => {
   const { user, accessToken } = useAuth();
@@ -18,6 +20,9 @@ const CustomerDashboard = () => {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [activityLoading, setActivityLoading] = useState(true);
 
   useEffect(() => {
     const fetchTickets = async () => {
@@ -38,6 +43,26 @@ const CustomerDashboard = () => {
     };
 
     fetchTickets();
+  }, [accessToken]);
+
+  useEffect(() => {
+    const fetchActivities = async () => {
+      if (!accessToken) {
+        setActivityLoading(false);
+        return;
+      }
+
+      try {
+        const data = await getActivities(accessToken);
+        setActivities(data);
+      } catch (error) {
+        console.error("Failed to fetch activities:", error);
+      } finally {
+        setActivityLoading(false);
+      }
+    };
+
+    fetchActivities();
   }, [accessToken]);
 
   const stats = [
@@ -70,38 +95,6 @@ const CustomerDashboard = () => {
       iconStyle: "bg-green-50 text-green-600",
     },
   ];
-
-  const recentActivity = [
-    {
-      id: 1,
-      title: "Agent replied to your ticket",
-      ticket: "#DSK-1042",
-      description:
-        "Maya Lin replied: We are investigating the Safari login issue.",
-      time: "14 minutes ago",
-      icon: MessageCircle,
-      color: "text-blue-600 bg-blue-50",
-    },
-    {
-      id: 2,
-      title: "New ticket created",
-      ticket: "#DSK-1039",
-      description: "Your billing issue has been submitted successfully.",
-      time: "2 hours ago",
-      icon: TicketIcon,
-      color: "text-amber-600 bg-amber-50",
-    },
-    {
-      id: 3,
-      title: "Ticket marked as resolved",
-      ticket: "#DSK-1031",
-      description: "Your security request has been resolved.",
-      time: "Yesterday",
-      icon: CheckCircle,
-      color: "text-green-600 bg-green-50",
-    },
-  ];
-
   return (
     <div className="space-y-6">
       {/* Welcome section */}
@@ -164,9 +157,13 @@ const CustomerDashboard = () => {
           <div className="flex items-center justify-between border-b border-border px-5 py-4">
             <h3 className="font-semibold text-primary">Recent Tickets</h3>
 
-            <button className="text-sm font-medium text-secondary hover:text-primary">
-              View all tickets
-            </button>
+            <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate("/customer/tickets")}
+              >
+                View all Tickets
+              </Button>
           </div>
 
           {/* Tickets Table */}
@@ -259,43 +256,75 @@ const CustomerDashboard = () => {
         <div className="rounded-xl border border-border bg-white p-5">
           <div className="mb-5 flex items-center justify-between">
             <h3 className="font-semibold text-primary">Recent Activity</h3>
-
-            <span className="text-xs text-text-secondary">Latest updates</span>
+            <button
+              onClick={() => navigate("/customer/notifications")}
+              className="text-[10px] font-medium text-secondary hover:text-primary"
+            >
+              View all
+            </button>
           </div>
 
-          <div className="space-y-6">
-            {recentActivity.map((activity) => {
-              const Icon = activity.icon;
+          {activityLoading ? (
+            <p className="py-4 text-sm text-text-secondary">
+              Loading activities...
+            </p>
+          ) : activities.length === 0 ? (
+            <p className="py-4 text-sm text-text-secondary">
+              No recent activity yet.
+            </p>
+          ) : (
+            <div className="space-y-6">
+              {activities.slice(0, 3).map((activity) => {
+                const Icon =
+                  activity.type === "message"
+                    ? MessageCircle
+                    : activity.type === "ticket_resolved"
+                      ? CheckCircle
+                      : TicketIcon;
 
-              return (
-                <div key={activity.id} className="flex gap-3">
+                const iconStyle =
+                  activity.type === "message"
+                    ? "text-blue-600 bg-blue-50"
+                    : activity.type === "ticket_resolved"
+                      ? "text-green-600 bg-green-50"
+                      : "text-amber-600 bg-amber-50";
+
+                return (
                   <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${activity.color}`}
+                    key={activity.id}
+                    onClick={() =>
+                      navigate(`/customer/tickets/${activity.ticket_id}`)
+                    }
+                    className="flex cursor-pointer gap-3"
                   >
-                    <Icon size={17} />
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${iconStyle}`}
+                    >
+                      <Icon size={17} />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-primary">
+                        {activity.title}
+                      </p>
+
+                      <p className="mt-1 text-xs font-medium text-secondary">
+                        #{activity.ticket_id}
+                      </p>
+
+                      <p className="mt-1 line-clamp-2 text-xs leading-5 text-text-secondary">
+                        {activity.description}
+                      </p>
+
+                      <p className="mt-2 text-xs text-text-secondary">
+                        {new Date(activity.created_at).toLocaleString()}
+                      </p>
+                    </div>
                   </div>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-primary">
-                      {activity.title}
-                    </p>
-
-                    <p className="mt-1 text-xs font-medium text-secondary">
-                      {activity.ticket}
-                    </p>
-
-                    <p className="mt-1 text-xs leading-5 text-text-secondary">
-                      {activity.description}
-                    </p>
-
-                    <p className="mt-2 text-xs text-text-secondary">
-                      {activity.time}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
     </div>

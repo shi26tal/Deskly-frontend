@@ -1,4 +1,3 @@
-
 import api from "./api";
 
 export interface Ticket {
@@ -24,11 +23,15 @@ export interface Ticket {
     name: string;
     username: string;
   } | null;
+
+  customer: {
+    id: string;
+    name: string;
+    username: string;
+  };
 }
 
-export const getTickets = async (
-  accessToken: string,
-): Promise<Ticket[]> => {
+export const getTickets = async (accessToken: string): Promise<Ticket[]> => {
   const response = await api.get<Ticket[]>("/tickets", {
     headers: {
       Authorization: `Bearer ${accessToken}`,

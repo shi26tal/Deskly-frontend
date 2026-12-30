@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
@@ -9,10 +8,9 @@ import {
   UserRound,
   LogOut,
 } from "lucide-react";
-import Logo from "../../assets/light.svg"
+
+import Logo from "../../assets/light.svg";
 import { useAuth } from "../../hooks/useAuth";
-
-
 
 const Sidebar = () => {
   const { user, logout } = useAuth();
@@ -22,6 +20,12 @@ const Sidebar = () => {
   const [logoutError, setLogoutError] = useState("");
 
   const handleLogout = async () => {
+    const shouldLogout = window.confirm(
+      "Are you sure you want to log out of Deskly?",
+    );
+
+    if (!shouldLogout) return;
+
     try {
       setIsLoggingOut(true);
       setLogoutError("");
@@ -47,7 +51,7 @@ const Sidebar = () => {
       label: "My Tickets",
       path: "/customer/tickets",
       icon: Ticket,
-      end: true
+      end: true,
     },
     {
       label: "Create Ticket",
@@ -66,40 +70,81 @@ const Sidebar = () => {
     },
   ];
 
+  const agentNavigation = [
+    {
+      label: "Dashboard",
+      path: "/agent/dashboard",
+      icon: LayoutDashboard,
+      end: true,
+    },
+    {
+      label: "My Assigned Tickets",
+      path: "/agent/tickets",
+      icon: Ticket,
+      end: true,
+    },
+    {
+      label: "Notifications",
+      path: "/agent/notifications",
+      icon: Bell,
+    },
+    {
+      label: "Profile",
+      path: "/agent/profile",
+      icon: UserRound,
+    },
+  ];
+
+  const adminNavigation = [
+    {
+      label: "Dashboard",
+      path: "/admin/dashboard",
+      icon: LayoutDashboard,
+      end: true,
+    },
+  ];
+
+  const navigation =
+    user?.role === "customer"
+      ? customerNavigation
+      : user?.role === "agent"
+        ? agentNavigation
+        : user?.role === "admin"
+          ? adminNavigation
+          : [];
+
   return (
-    <aside className="flex w-60 shrink-0 flex-col justify-between bg-primary text-white">
+    <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col justify-between bg-primary text-white">
       <div className="p-5">
         {/* Brand */}
         <div className="mb-8 flex items-center gap-3 px-2">
-          <img src={Logo} alt="logo" />
-
+          <img src={Logo} alt="Deskly logo" />
           <span className="text-xl font-bold">Deskly</span>
         </div>
 
-        {/* Navigation */}
+        {/* Role-based navigation */}
         <nav className="space-y-1">
-          {user?.role === "customer" &&
-            customerNavigation.map((item) => {
-              const Icon = item.icon;
+          {navigation.map((item) => {
+            const Icon = item.icon;
 
-              return (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium transition-colors ${
-                      isActive
-                        ? "bg-secondary text-white"
-                        : "text-gray-300 hover:bg-secondary hover:text-white"
-                    }`
-                  }
-                >
-                  <Icon size={18} />
-                  {item.label}
-                </NavLink>
-              );
-            })}
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.end}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-secondary text-white"
+                      : "text-gray-300 hover:bg-secondary hover:text-white"
+                  }`
+                }
+              >
+                <Icon size={18} />
+                {item.label}
+              </NavLink>
+            );
+          })}
         </nav>
       </div>
 
@@ -111,20 +156,14 @@ const Sidebar = () => {
           </div>
 
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">
-              {user?.name}
-            </p>
+            <p className="truncate text-sm font-semibold">{user?.name}</p>
 
-            <p className="text-xs capitalize text-gray-400">
-              {user?.role}
-            </p>
+            <p className="text-xs capitalize text-gray-400">{user?.role}</p>
           </div>
         </div>
 
         {logoutError && (
-          <p className="mb-2 text-xs text-red-300">
-            {logoutError}
-          </p>
+          <p className="mb-2 text-xs text-red-300">{logoutError}</p>
         )}
 
         <button

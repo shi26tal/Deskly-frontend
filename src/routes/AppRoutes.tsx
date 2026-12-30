@@ -11,6 +11,8 @@ import CustomerDashboard from "../pages/customer/CustomerDashboard";
 import MyTicketsPage from "../pages/customer/MyTicketsPage";
 import TicketDetailsPage from "../pages/customer/TicketDetailsPage";
 import CreateTicketPage from "../pages/customer/CreateTicketPage";
+import AgentDashboard from "../pages/agent/AgentDashboard";
+import NotificationsPage from "../pages/customer/NotificationsPage";
 
 const AppRoutes = () => {
   return (
@@ -35,10 +37,14 @@ const AppRoutes = () => {
               path="/customer/tickets/create"
               element={<CreateTicketPage />}
             />
+            <Route
+              path="/customer/notifications"
+              element={<NotificationsPage />}
+            />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["agent"]} />}>
-            <Route path="/agent/dashboard" element={<DashboardRedirect />} />
+            <Route path="/agent/dashboard" element={<AgentDashboard />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
