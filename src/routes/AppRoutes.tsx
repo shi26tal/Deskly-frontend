@@ -13,6 +13,8 @@ import TicketDetailsPage from "../pages/customer/TicketDetailsPage";
 import CreateTicketPage from "../pages/customer/CreateTicketPage";
 import AgentDashboard from "../pages/agent/AgentDashboard";
 import NotificationsPage from "../pages/customer/NotificationsPage";
+import AgentTicketsPage from "../pages/agent/AgentTicketsPage";
+import AgentTicketDetailsPage from "../pages/agent/AgentTicketDetailsPage";
 
 const AppRoutes = () => {
   return (
@@ -45,6 +47,11 @@ const AppRoutes = () => {
 
           <Route element={<ProtectedRoute allowedRoles={["agent"]} />}>
             <Route path="/agent/dashboard" element={<AgentDashboard />} />
+            <Route path="/agent/tickets" element={<AgentTicketsPage />} />
+            <Route
+              path="/agent/tickets/:ticketId"
+              element={<AgentTicketDetailsPage />}
+            />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>

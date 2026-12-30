@@ -360,6 +360,7 @@ const AgentDashboard = () => {
                     {recentTickets.map((ticket) => (
                       <tr
                         key={ticket.id}
+                        onClick={() => navigate(`/agent/tickets/${ticket.id}`)}
                         className="transition-colors hover:bg-background/70"
                       >
                         <td className="whitespace-nowrap px-5 py-4 text-xs font-semibold text-secondary">

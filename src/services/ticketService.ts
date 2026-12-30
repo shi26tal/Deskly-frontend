@@ -63,3 +63,23 @@ export const createTicket = async (
 
   return response.data;
 };
+
+export type TicketStatus = Ticket["status"];
+
+export const updateTicketStatus = async (
+  ticketId: number,
+  status: TicketStatus,
+  accessToken: string,
+): Promise<Ticket> => {
+  const response = await api.patch<{ ticket: Ticket }>(
+    `/tickets/${ticketId}`,
+    { ticket: { status } },
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
+  );
+
+  return response.data.ticket;
+};
