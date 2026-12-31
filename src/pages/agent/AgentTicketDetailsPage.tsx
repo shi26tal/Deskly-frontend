@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Clock, Send } from "lucide-react";
+import { ArrowLeft, Clock, Send } from "lucide-react";
 
 import Button from "../../components/ui/Button";
 import { useAuth } from "../../hooks/useAuth";
@@ -115,7 +115,10 @@ const AgentTicketDetailsPage = () => {
         accessToken,
       );
 
-      setTicket(updatedTicket);
+      setTicket((currentTicket) =>
+        currentTicket ? { ...currentTicket, ...updatedTicket } : updatedTicket,
+      );
+
       setSelectedStatus(updatedTicket.status);
     } catch (error) {
       console.error("Failed to update ticket status:", error);
@@ -249,203 +252,223 @@ const AgentTicketDetailsPage = () => {
   }
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-      {/* Main conversation area */}
-      <div className="flex flex-col gap-5 lg:col-span-2">
-        {/* Ticket information */}
-        <section className="flex flex-col gap-3 rounded-xl border border-border bg-white p-6">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-secondary">
-              #{ticket.id}
-            </span>
+    <div className="space-y-5">
+      <Button
+        variant="ghost"
+        onClick={() => navigate("/agent/tickets")}
+        className="w-fit"
+        leftIcon={<ArrowLeft size={18} />}
+      >
+        Back to My Assigned Tickets
+      </Button>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        {/* Main conversation area */}
+        <div className="flex flex-col gap-5 lg:col-span-2">
+          {/* Ticket information */}
+          <section className="flex flex-col gap-3 rounded-xl border border-border bg-white p-6">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-secondary">
+                #{ticket.id}
+              </span>
 
-            <span
-              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${getStatusStyle(ticket.status)}`}
-            >
-              {formatStatus(ticket.status)}
-            </span>
-          </div>
-
-          <h1 className="text-2xl font-bold text-primary">{ticket.subject}</h1>
-
-          <p className="text-sm leading-7 text-text-secondary">
-            {ticket.description}
-          </p>
-        </section>
-
-        {/* Conversation */}
-        <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold text-primary">Conversation</h2>
-
-          {messagesLoading ? (
-            <div className="rounded-xl border border-border bg-white p-6 text-center">
-              <p className="text-sm text-text-secondary">
-                Loading conversation...
-              </p>
-            </div>
-          ) : messagesError && messages.length === 0 ? (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-5">
-              <p className="text-sm text-red-600">{messagesError}</p>
-            </div>
-          ) : messages.length > 0 ? (
-            messages.map((message) => {
-              const senderName = message.user?.name ?? "Support Team";
-              const isAgent =
-                message.user?.role === "agent" ||
-                message.user?.role === "admin";
-
-              return (
-                <article
-                  key={message.id}
-                  className={`flex flex-col gap-2 rounded-xl border p-5 ${
-                    isAgent
-                      ? "border-secondary-container bg-primary-container"
-                      : "border-border bg-white"
-                  }`}
-                >
-                  <header className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-semibold text-primary">
-                      {senderName}
-                      {message.user_id === user?.id ? " (You)" : ""}
-                    </span>
-
-                    <time className="text-xs text-text-secondary">
-                      {new Date(message.created_at).toLocaleString()}
-                    </time>
-                  </header>
-
-                  <p className="text-sm leading-7 text-primary">
-                    {message.body}
-                  </p>
-                </article>
-              );
-            })
-          ) : (
-            <div className="rounded-xl border border-border bg-white p-6 text-center">
-              <p className="text-sm text-text-secondary">No messages yet.</p>
-            </div>
-          )}
-        </section>
-
-        {/* Public reply */}
-        <section className="rounded-xl border border-border bg-white p-5">
-          {ticket.status === "closed" ? (
-            <p className="rounded-lg bg-gray-50 p-4 text-sm text-text-secondary">
-              This ticket is closed. You can no longer send replies.
-            </p>
-          ) : (
-            <form onSubmit={handleSendMessage}>
-              <label
-                htmlFor="agent-reply"
-                className="text-sm font-semibold text-primary"
+              <span
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${getStatusStyle(ticket.status)}`}
               >
-                Public reply to {ticket.customer.name}
-              </label>
+                {formatStatus(ticket.status)}
+              </span>
+            </div>
 
-              <textarea
-                id="agent-reply"
-                rows={4}
-                value={newMessage}
-                onChange={(event) => setNewMessage(event.target.value)}
-                placeholder={`Write your response to ${ticket.customer.name}...`}
-                className="mt-3 w-full resize-y rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-primary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-              />
+            <h1 className="text-2xl font-bold text-primary">
+              {ticket.subject}
+            </h1>
 
-              {messagesError && (
-                <p className="mt-2 text-sm text-red-600">{messagesError}</p>
-              )}
+            <p className="text-sm leading-7 text-text-secondary">
+              {ticket.description}
+            </p>
+          </section>
 
-              <div className="mt-3 flex justify-end">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="md"
-                  leftIcon={<Send size={16} />}
-                  loading={sendingMessage}
-                  disabled={!newMessage.trim() || sendingMessage}
-                >
-                  Send Reply
-                </Button>
+          {/* Conversation */}
+          <section className="flex flex-col gap-4">
+            <h2 className="text-lg font-semibold text-primary">Conversation</h2>
+
+            {messagesLoading ? (
+              <div className="rounded-xl border border-border bg-white p-6 text-center">
+                <p className="text-sm text-text-secondary">
+                  Loading conversation...
+                </p>
               </div>
-            </form>
-          )}
-        </section>
-      </div>
+            ) : messagesError && messages.length === 0 ? (
+              <div className="rounded-xl border border-red-200 bg-red-50 p-5">
+                <p className="text-sm text-red-600">{messagesError}</p>
+              </div>
+            ) : messages.length > 0 ? (
+              messages.map((message) => {
+                const senderName = message.user?.name ?? "Support Team";
+                const isAgent =
+                  message.user?.role === "agent" ||
+                  message.user?.role === "admin";
 
-      {/* Update Ticket Status */}
-      <div className="rounded-xl border border-border bg-white p-5">
-        <h2 className="text-base font-semibold text-primary">Update Ticket</h2>
+                return (
+                  <article
+                    key={message.id}
+                    className={`flex flex-col gap-2 rounded-xl border p-5 ${
+                      isAgent
+                        ? "border-secondary-container bg-primary-container"
+                        : "border-border bg-white"
+                    }`}
+                  >
+                    <header className="flex items-center justify-between gap-3">
+                      <span className="text-sm font-semibold text-primary">
+                        {senderName}
+                        {message.user_id === user?.id ? " (You)" : ""}
+                      </span>
 
-        <div className="mt-4">
-          <label
-            htmlFor="ticket-status"
-            className="mb-2 block text-sm font-medium text-text-primary"
-          >
-            Ticket Status
-          </label>
+                      <time className="text-xs text-text-secondary">
+                        {new Date(message.created_at).toLocaleString()}
+                      </time>
+                    </header>
 
-          <select
-            id="ticket-status"
-            value={selectedStatus}
-            onChange={(event) =>
-              setSelectedStatus(event.target.value as TicketStatus)
-            }
-            disabled={savingStatus}
-            className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-secondary"
-          >
-            {getAvailableStatuses(ticket.status).map((status) => (
-              <option key={status} value={status}>
-                {formatStatus(status)}
-              </option>
-            ))}
-          </select>
+                    <p className="text-sm leading-7 text-primary">
+                      {message.body}
+                    </p>
+                  </article>
+                );
+              })
+            ) : (
+              <div className="rounded-xl border border-border bg-white p-6 text-center">
+                <p className="text-sm text-text-secondary">No messages yet.</p>
+              </div>
+            )}
+          </section>
+
+          {/* Public reply */}
+          <section className="rounded-xl border border-border bg-white p-5">
+            {ticket.status === "closed" ? (
+              <p className="rounded-lg bg-gray-50 p-4 text-sm text-text-secondary">
+                This ticket is closed. You can no longer send replies.
+              </p>
+            ) : (
+              <form onSubmit={handleSendMessage}>
+                <label
+                  htmlFor="agent-reply"
+                  className="text-sm font-semibold text-primary"
+                >
+                  Public reply to {ticket.customer.name}
+                </label>
+
+                <textarea
+                  id="agent-reply"
+                  rows={4}
+                  value={newMessage}
+                  onChange={(event) => setNewMessage(event.target.value)}
+                  placeholder={`Write your response to ${ticket.customer.name}...`}
+                  className="mt-3 w-full resize-y rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-primary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+
+                {messagesError && (
+                  <p className="mt-2 text-sm text-red-600">{messagesError}</p>
+                )}
+
+                <div className="mt-3 flex justify-end">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="md"
+                    leftIcon={<Send size={16} />}
+                    loading={sendingMessage}
+                    disabled={!newMessage.trim() || sendingMessage}
+                  >
+                    Send Reply
+                  </Button>
+                </div>
+              </form>
+            )}
+          </section>
         </div>
 
-        <Button
-          variant="primary"
-          size="md"
-          loading={savingStatus}
-          disabled={selectedStatus === ticket.status || savingStatus}
-          onClick={handleStatusUpdate}
-          className="mt-4 w-full"
-        >
-          Save Changes
-        </Button>
+        {/* Right sidebar */}
+        <aside className="flex flex-col gap-5">
+          {/* Update Ticket */}
+          <section className="rounded-xl border border-border bg-white p-5">
+            <h2 className="text-base font-semibold text-primary">
+              Update Ticket
+            </h2>
+
+            <div className="mt-4">
+              <label
+                htmlFor="ticket-status"
+                className="mb-2 block text-sm font-medium text-text-primary"
+              >
+                Ticket Status
+              </label>
+
+              <select
+                id="ticket-status"
+                value={selectedStatus}
+                onChange={(event) =>
+                  setSelectedStatus(event.target.value as TicketStatus)
+                }
+                disabled={savingStatus}
+                className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-secondary"
+              >
+                {getAvailableStatuses(ticket.status).map((status) => (
+                  <option key={status} value={status}>
+                    {formatStatus(status)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Button
+              variant="primary"
+              size="md"
+              loading={savingStatus}
+              disabled={selectedStatus === ticket.status || savingStatus}
+              onClick={handleStatusUpdate}
+              className="mt-4 w-full"
+            >
+              Save Changes
+            </Button>
+          </section>
+
+          {/* Customer Details */}
+          <section className="rounded-xl border border-border bg-white p-5">
+            <h2 className="text-base font-semibold text-primary">
+              Customer Details
+            </h2>
+
+            <div className="mt-4">
+              <p className="text-sm font-semibold text-primary">
+                {ticket.customer.name}
+              </p>
+
+              <p className="mt-1 text-sm text-text-secondary">
+                @{ticket.customer.username}
+              </p>
+            </div>
+
+            <div className="mt-4 border-t border-border pt-3">
+              <p className="text-xs text-text-secondary">Created date</p>
+
+              <p className="mt-1 text-sm font-medium text-primary">
+                {new Date(ticket.created_at).toLocaleDateString()}
+              </p>
+            </div>
+          </section>
+
+          {/* Last Updated */}
+          <section className="rounded-xl border border-border bg-white p-5">
+            <div className="flex items-center gap-2 text-text-secondary">
+              <Clock size={17} />
+              <p className="text-sm">Last Updated</p>
+            </div>
+
+            <p className="mt-3 text-base font-semibold text-primary">
+              {new Date(ticket.updated_at).toLocaleDateString()}
+            </p>
+          </section>
+        </aside>
       </div>
-      <aside className="flex flex-col gap-5">
-        <section className="rounded-xl border border-border bg-white p-5">
-          <h2 className="text-base font-semibold text-primary">
-            Customer Details
-          </h2>
-
-          <div className="mt-4">
-            <p className="text-sm font-semibold text-primary">
-              {ticket.customer.name}
-            </p>
-            <p className="mt-1 text-sm text-text-secondary">
-              @{ticket.customer.username}
-            </p>
-          </div>
-
-          <div className="mt-4 border-t border-border pt-3">
-            <p className="text-xs text-text-secondary">Created date</p>
-            <p className="mt-1 text-sm font-medium text-primary">
-              {new Date(ticket.created_at).toLocaleDateString()}
-            </p>
-          </div>
-        </section>
-
-        <section className="rounded-xl border border-border bg-white p-5">
-          <div className="flex items-center gap-2 text-text-secondary">
-            <Clock size={17} />
-            <p className="text-sm">Last Updated</p>
-          </div>
-
-          <p className="mt-3 text-base font-semibold text-primary">
-            {new Date(ticket.updated_at).toLocaleDateString()}
-          </p>
-        </section>
-      </aside>
     </div>
   );
 };

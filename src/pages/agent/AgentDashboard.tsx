@@ -10,7 +10,6 @@ import {
   Ticket as TicketIcon,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-
 import { useAuth } from "../../hooks/useAuth";
 import {
   getTickets,
@@ -361,7 +360,7 @@ const AgentDashboard = () => {
                       <tr
                         key={ticket.id}
                         onClick={() => navigate(`/agent/tickets/${ticket.id}`)}
-                        className="transition-colors hover:bg-background/70"
+                        className="transition-colors hover:bg-background/70 cursor-pointer"
                       >
                         <td className="whitespace-nowrap px-5 py-4 text-xs font-semibold text-secondary">
                           #{ticket.id}
@@ -470,7 +469,10 @@ const AgentDashboard = () => {
                 {activities.slice(0, 3).map((activity) => (
                   <div
                     key={activity.id}
-                    className="flex gap-3 border-b border-border pb-4 last:border-0 last:pb-0"
+                    onClick={() =>
+                      navigate(`/agent/tickets/${activity.ticket_id}`)
+                    }
+                    className="flex gap-3 border-b border-border pb-4 last:border-0 last:pb-0 cursor-pointer"
                   >
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-background">
                       {getActivityIcon(activity)}

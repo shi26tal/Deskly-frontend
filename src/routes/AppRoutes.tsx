@@ -15,6 +15,7 @@ import AgentDashboard from "../pages/agent/AgentDashboard";
 import NotificationsPage from "../pages/customer/NotificationsPage";
 import AgentTicketsPage from "../pages/agent/AgentTicketsPage";
 import AgentTicketDetailsPage from "../pages/agent/AgentTicketDetailsPage";
+import AgentNotificationsPage from "../pages/agent/AgentNotificationsPage";
 
 const AppRoutes = () => {
   return (
@@ -51,6 +52,10 @@ const AppRoutes = () => {
             <Route
               path="/agent/tickets/:ticketId"
               element={<AgentTicketDetailsPage />}
+            />
+            <Route
+              path="/agent/notifications"
+              element={<AgentNotificationsPage />}
             />
           </Route>
 

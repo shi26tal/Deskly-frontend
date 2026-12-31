@@ -17,8 +17,10 @@ const DashboardLayout = () => {
     "/customer/dashboard": "Overview",
     "/customer/tickets": "My Tickets",
     "/customer/tickets/create": "Create Ticket",
+    "/customer/notifications": "Notification",
     "/agent/dashboard": "Agent Dashboard",
     "/agent/tickets": "Assigned Tickets",
+    "/agent/notifications":"Notification",
     "/admin/dashboard": "Admin Dashboard",
   };
 
