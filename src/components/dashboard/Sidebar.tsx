@@ -7,6 +7,11 @@ import {
   Bell,
   UserRound,
   LogOut,
+  
+  Users,
+  Headset,
+  Shapes,
+  ArrowLeftRight,
 } from "lucide-react";
 
 import Logo from "../../assets/light.svg";
@@ -100,6 +105,36 @@ const Sidebar = () => {
       label: "Dashboard",
       path: "/admin/dashboard",
       icon: LayoutDashboard,
+      end: true,
+    },
+     {
+      label: "All Tickets",
+      path: "/admin/tickets",
+      icon: Ticket,
+      end: true,
+    },
+     {
+      label: "Customers",
+      path: "/admin/customers",
+      icon: Users,
+      end: true,
+    },
+     {
+      label: "Agents",
+      path: "/admin/agents",
+      icon: Headset,
+      end: true,
+    },
+      {
+      label: "Categories",
+      path: "/admin/categories",
+      icon: Shapes,
+      end: true,
+    },
+    {
+      label: "Assignments",
+      path: "/admin/assignments",
+      icon: ArrowLeftRight,
       end: true,
     },
   ];

@@ -20,8 +20,9 @@ const DashboardLayout = () => {
     "/customer/notifications": "Notification",
     "/agent/dashboard": "Agent Dashboard",
     "/agent/tickets": "Assigned Tickets",
-    "/agent/notifications":"Notification",
+    "/agent/notifications": "Notification",
     "/admin/dashboard": "Admin Dashboard",
+    "/admin/tickets": "All Tickets",
   };
 
   const title = pageTitles[location.pathname] || "Dashboard";

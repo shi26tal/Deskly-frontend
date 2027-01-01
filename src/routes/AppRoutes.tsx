@@ -4,7 +4,6 @@ import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
 import ForgotPage from "../pages/auth/ForgotPage";
 
-import DashboardRedirect from "../components/common/DashboardRedirect";
 import ProtectedRoute from "../components/common/ProtectedRoute";
 import DashboardLayout from "../components/layout/DashboardLayout";
 import CustomerDashboard from "../pages/customer/CustomerDashboard";
@@ -16,6 +15,9 @@ import NotificationsPage from "../pages/customer/NotificationsPage";
 import AgentTicketsPage from "../pages/agent/AgentTicketsPage";
 import AgentTicketDetailsPage from "../pages/agent/AgentTicketDetailsPage";
 import AgentNotificationsPage from "../pages/agent/AgentNotificationsPage";
+import AdminDashboard from "../pages/admin/AdminDashboard";
+import AdminTicketsPage from "../pages/admin/AdminTicketsPage";
+import AdminTicketDetailsPage from "../pages/admin/AdminTicketDetailsPage";
 
 const AppRoutes = () => {
   return (
@@ -60,7 +62,9 @@ const AppRoutes = () => {
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-            <Route path="/admin/dashboard" element={<DashboardRedirect />} />
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            <Route path="/admin/tickets" element={<AdminTicketsPage />} />
+            <Route path="/admin/tickets/:ticketId" element={<AdminTicketDetailsPage />} />
           </Route>
         </Route>
       </Route>
